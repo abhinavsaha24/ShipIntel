@@ -1,0 +1,161 @@
+{
+  "encoded_features": [
+    {
+      "feature": "discount_offered",
+      "permutation_importance_mean": 0.095598,
+      "permutation_importance_std": 0.013081,
+      "model_specific_importance": 0.848437
+    },
+    {
+      "feature": "weight_in_gms",
+      "permutation_importance_mean": 0.056147,
+      "permutation_importance_std": 0.007838,
+      "model_specific_importance": 0.070663
+    },
+    {
+      "feature": "cost_per_kg",
+      "permutation_importance_mean": 0.008583,
+      "permutation_importance_std": 0.006473,
+      "model_specific_importance": 0.057798
+    },
+    {
+      "feature": "prior_purchase_category_repeat_mid",
+      "permutation_importance_mean": 0.004739,
+      "permutation_importance_std": 0.003096,
+      "model_specific_importance": 0.007679
+    },
+    {
+      "feature": "cost_of_the_product",
+      "permutation_importance_mean": 0.002491,
+      "permutation_importance_std": 0.002938,
+      "model_specific_importance": 0.005485
+    },
+    {
+      "feature": "weight_category_medium",
+      "permutation_importance_mean": 0.002158,
+      "permutation_importance_std": 0.002012,
+      "model_specific_importance": 0.003298
+    },
+    {
+      "feature": "product_importance_high",
+      "permutation_importance_mean": 0.001631,
+      "permutation_importance_std": 0.000715,
+      "model_specific_importance": 0.000397
+    },
+    {
+      "feature": "prior_purchases",
+      "permutation_importance_mean": 0.000349,
+      "permutation_importance_std": 0.000879,
+      "model_specific_importance": 0.002535
+    },
+    {
+      "feature": "warehouse_block_B",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "warehouse_mode_C_Road",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "warehouse_block_C",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "warehouse_block_A",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "mode_of_shipment_Flight",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "mode_of_shipment_Road",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "mode_of_shipment_Ship",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "product_importance_low",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "warehouse_block_D",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "product_importance_medium",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "weight_category_heavy",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    },
+    {
+      "feature": "weight_category_light",
+      "permutation_importance_mean": 0.0,
+      "permutation_importance_std": 0.0,
+      "model_specific_importance": 0.0
+    }
+  ],
+  "grouped_raw_features": [
+    {
+      "raw_feature": "discount_offered",
+      "aggregated_permutation_importance": 0.092829,
+      "aggregated_model_importance": 0.851179
+    },
+    {
+      "raw_feature": "weight_in_gms",
+      "aggregated_permutation_importance": 0.066888,
+      "aggregated_model_importance": 0.131759
+    },
+    {
+      "raw_feature": "prior_purchases",
+      "aggregated_permutation_importance": 0.005041,
+      "aggregated_model_importance": 0.011179
+    },
+    {
+      "raw_feature": "cost_of_the_product",
+      "aggregated_permutation_importance": 0.002491,
+      "aggregated_model_importance": 0.005485
+    },
+    {
+      "raw_feature": "product_importance",
+      "aggregated_permutation_importance": 0.001631,
+      "aggregated_model_importance": 0.000397
+    },
+    {
+      "raw_feature": "warehouse_block",
+      "aggregated_permutation_importance": 0.0,
+      "aggregated_model_importance": 0.0
+    },
+    {
+      "raw_feature": "mode_of_shipment",
+      "aggregated_permutation_importance": 0.0,
+      "aggregated_model_importance": 0.0
+    }
+  ]
+}

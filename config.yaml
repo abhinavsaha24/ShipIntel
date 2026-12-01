@@ -1,0 +1,71 @@
+project:
+  name: "ShipIntel"
+  tagline: "Predict. Analyze. Deliver."
+  version: "1.0.0"
+  random_seed: 42
+
+paths:
+  raw_data: "data/raw/Train.csv"
+  cleaned_data: "data/processed/cleaned_data.csv"
+  final_data: "data/processed/final_data.csv"
+  splits_dir: "data/splits"
+  models_dir: "models"
+  deployment_model_dir: "models/deployment_model"
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
+  web_public_dir: "web/public"
+
+data:
+  target_column: "reached_on_time"
+  raw_target_column: "Reached.on.Time_Y.N"
+  id_column: "id"
+  raw_id_column: "ID"
+  target_mapping:
+    0: "On-Time Delivery"
+    1: "Delayed Delivery"
+  split_ratios:
+    train: 0.70
+    validation: 0.15
+    test: 0.15
+
+features:
+  # Features available strictly at shipment booking / dispatch
+  approved_raw_features:
+    - "warehouse_block"
+    - "mode_of_shipment"
+    - "cost_of_the_product"
+    - "prior_purchases"
+    - "product_importance"
+    - "discount_offered"
+    - "weight_in_gms"
+  excluded_features:
+    id: "Record identifier with ordering leakage (r = -0.41 with target)."
+    customer_rating: "Post-delivery or ambiguous timing; unavailable at dispatch."
+    customer_care_calls: "Post-shipment or ambiguous timing; unavailable at dispatch."
+    gender: "Demographic attribute excluded from primary model to prevent bias; retained for fairness auditing."
+    reached_on_time: "Target variable."
+  categorical_features:
+    - "warehouse_block"
+    - "mode_of_shipment"
+    - "product_importance"
+    - "weight_category"
+    - "cost_category"
+    - "prior_purchase_category"
+    - "warehouse_mode"
+  numerical_features:
+    - "cost_of_the_product"
+    - "prior_purchases"
+    - "discount_offered"
+    - "weight_in_gms"
+    - "discount_to_cost_ratio"
+    - "cost_per_kg"
+
+risk_bands:
+  # Probability of Delayed Delivery (class 1)
+  low_max: 0.35
+  moderate_max: 0.65
+
+training:
+  cv_folds: 5
+  primary_selection_metric: "roc_auc"
+  secondary_selection_metric: "f1"

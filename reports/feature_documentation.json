@@ -1,0 +1,35 @@
+{
+  "total_rows": 10999,
+  "train_rows": 7699,
+  "validation_rows": 1650,
+  "test_rows": 1650,
+  "train_delay_rate": 0.5967,
+  "val_delay_rate": 0.597,
+  "test_delay_rate": 0.5964,
+  "raw_approved_features": [
+    "warehouse_block",
+    "mode_of_shipment",
+    "cost_of_the_product",
+    "prior_purchases",
+    "product_importance",
+    "discount_offered",
+    "weight_in_gms"
+  ],
+  "engineered_features": [
+    "discount_to_cost_ratio",
+    "cost_per_kg",
+    "weight_category",
+    "cost_category",
+    "prior_purchase_category",
+    "warehouse_mode"
+  ],
+  "encoded_feature_count": 41,
+  "excluded_features": {
+    "id": "Record identifier with ordering leakage (r = -0.41 with target).",
+    "customer_rating": "Post-delivery or ambiguous timing; unavailable at dispatch.",
+    "customer_care_calls": "Post-shipment or ambiguous timing; unavailable at dispatch.",
+    "gender": "Demographic attribute excluded from primary model to prevent bias; retained for fairness auditing.",
+    "reached_on_time": "Target variable."
+  },
+  "leakage_check_passed": true
+}

@@ -1,0 +1,26 @@
+ShipIntel Model Performance Report
+==================================
+Selected Model: Gradient Boosting
+Selection Criterion: validation_roc_auc (tie-breaker: validation_f1)
+Train / Val / Test Sizes: 7699 / 1650 / 1650
+
+Test Set Metrics:
+  Accuracy:          0.6642
+  Balanced Accuracy: 0.6918
+  Precision:         0.8308
+  Recall:            0.5488
+  F1-Score:          0.6610
+  Macro F1:          0.6642
+  ROC-AUC:           0.7361
+  Average Precision: 0.8468
+
+Classification Report (Held-Out Test Set):
+                      precision    recall  f1-score   support
+
+On-Time Delivery (0)     0.5560    0.8348    0.6675       666
+Delayed Delivery (1)     0.8308    0.5488    0.6610       984
+
+            accuracy                         0.6642      1650
+           macro avg     0.6934    0.6918    0.6642      1650
+        weighted avg     0.7199    0.6642    0.6636      1650
+

@@ -1,0 +1,152 @@
+{
+  "dataset_sha256": "dcdc3fd8f0507ec400174ef70d88d634321cc2ce8f4ea11bf4e8c847fdd325b3",
+  "original_row_count": 10999,
+  "final_row_count": 10999,
+  "original_column_count": 12,
+  "final_column_count": 12,
+  "missing_values_before": {
+    "ID": 0,
+    "Warehouse_block": 0,
+    "Mode_of_Shipment": 0,
+    "Customer_care_calls": 0,
+    "Customer_rating": 0,
+    "Cost_of_the_Product": 0,
+    "Prior_purchases": 0,
+    "Product_importance": 0,
+    "Gender": 0,
+    "Discount_offered": 0,
+    "Weight_in_gms": 0,
+    "Reached.on.Time_Y.N": 0
+  },
+  "missing_values_after": {
+    "id": 0,
+    "warehouse_block": 0,
+    "mode_of_shipment": 0,
+    "customer_care_calls": 0,
+    "customer_rating": 0,
+    "cost_of_the_product": 0,
+    "prior_purchases": 0,
+    "product_importance": 0,
+    "gender": 0,
+    "discount_offered": 0,
+    "weight_in_gms": 0,
+    "reached_on_time": 0
+  },
+  "missing_values_total_before": 0,
+  "missing_values_total_after": 0,
+  "duplicates_identified": 0,
+  "duplicates_removed": 0,
+  "non_id_exact_feature_duplicates": 0,
+  "id_unique": true,
+  "dtypes_before": {
+    "ID": "int64",
+    "Warehouse_block": "object",
+    "Mode_of_Shipment": "object",
+    "Customer_care_calls": "int64",
+    "Customer_rating": "int64",
+    "Cost_of_the_Product": "int64",
+    "Prior_purchases": "int64",
+    "Product_importance": "object",
+    "Gender": "object",
+    "Discount_offered": "int64",
+    "Weight_in_gms": "int64",
+    "Reached.on.Time_Y.N": "int64"
+  },
+  "dtypes_after": {
+    "id": "int64",
+    "warehouse_block": "object",
+    "mode_of_shipment": "object",
+    "customer_care_calls": "int64",
+    "customer_rating": "int64",
+    "cost_of_the_product": "int64",
+    "prior_purchases": "int64",
+    "product_importance": "object",
+    "gender": "object",
+    "discount_offered": "int64",
+    "weight_in_gms": "int64",
+    "reached_on_time": "int64"
+  },
+  "column_rename_map": {
+    "ID": "id",
+    "Warehouse_block": "warehouse_block",
+    "Mode_of_Shipment": "mode_of_shipment",
+    "Customer_care_calls": "customer_care_calls",
+    "Customer_rating": "customer_rating",
+    "Cost_of_the_Product": "cost_of_the_product",
+    "Prior_purchases": "prior_purchases",
+    "Product_importance": "product_importance",
+    "Gender": "gender",
+    "Discount_offered": "discount_offered",
+    "Weight_in_gms": "weight_in_gms",
+    "Reached.on.Time_Y.N": "reached_on_time"
+  },
+  "invalid_values_identified": 0,
+  "outlier_analysis_iqr": {
+    "customer_care_calls": {
+      "q1": 3.0,
+      "q3": 5.0,
+      "iqr": 2.0,
+      "lower_bound": 0.0,
+      "upper_bound": 8.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "customer_rating": {
+      "q1": 2.0,
+      "q3": 4.0,
+      "iqr": 2.0,
+      "lower_bound": -1.0,
+      "upper_bound": 7.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "cost_of_the_product": {
+      "q1": 169.0,
+      "q3": 251.0,
+      "iqr": 82.0,
+      "lower_bound": 46.0,
+      "upper_bound": 374.0,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    },
+    "prior_purchases": {
+      "q1": 3.0,
+      "q3": 4.0,
+      "iqr": 1.0,
+      "lower_bound": 1.5,
+      "upper_bound": 5.5,
+      "outlier_count": 1003,
+      "outlier_pct": 9.12
+    },
+    "discount_offered": {
+      "q1": 4.0,
+      "q3": 10.0,
+      "iqr": 6.0,
+      "lower_bound": -5.0,
+      "upper_bound": 19.0,
+      "outlier_count": 2209,
+      "outlier_pct": 20.08
+    },
+    "weight_in_gms": {
+      "q1": 1839.5,
+      "q3": 5050.0,
+      "iqr": 3210.5,
+      "lower_bound": -2976.25,
+      "upper_bound": 9865.75,
+      "outlier_count": 0,
+      "outlier_pct": 0.0
+    }
+  },
+  "structural_findings": {
+    "discount_gt_10_count": 2647,
+    "discount_gt_10_delay_rate": 1.0,
+    "id_1_to_3135_delay_rate": 1.0
+  },
+  "cleaning_decisions": [
+    "Standardized all 12 column names to lowercase snake_case.",
+    "Verified 0 missing values and 0 full-row duplicates; all 10,999 rows retained.",
+    "Verified ID uniqueness (10,999 unique IDs); preserved ID in cleaned_data.csv for exploration only.",
+    "Retained IQR outliers in prior_purchases and discount_offered as genuine domain values rather than dropping valid shipments.",
+    "Documented structural dataset patterns (ID 1-3135 and discount_offered > 10 are 100% delayed) for leakage prevention."
+  ]
+}
