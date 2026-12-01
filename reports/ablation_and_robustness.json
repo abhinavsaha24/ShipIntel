@@ -1,0 +1,75 @@
+{
+  "ablation_experiment": {
+    "full_model": {
+      "features": [
+        "cost_of_the_product",
+        "prior_purchases",
+        "discount_offered",
+        "weight_in_gms",
+        "discount_to_cost_ratio",
+        "cost_per_kg",
+        "warehouse_block",
+        "mode_of_shipment",
+        "product_importance",
+        "weight_category",
+        "cost_category",
+        "prior_purchase_category",
+        "warehouse_mode"
+      ],
+      "test_roc_auc": 0.7361,
+      "test_accuracy": 0.6642,
+      "test_f1": 0.661,
+      "test_brier_score": 0.1815
+    },
+    "without_discount": {
+      "excluded": [
+        "discount_offered",
+        "discount_to_cost_ratio"
+      ],
+      "cv_roc_auc_mean": 0.7441,
+      "cv_roc_auc_std": 0.0072,
+      "val_roc_auc": 0.7571,
+      "val_accuracy": 0.6842,
+      "val_f1": 0.6705,
+      "test_roc_auc": 0.7379,
+      "test_accuracy": 0.6673,
+      "test_f1": 0.6545,
+      "test_brier_score": 0.1831
+    },
+    "delta_test_roc_auc": 0.0018
+  },
+  "ordering_bias_and_distribution_shift": {
+    "test_id_le_3135": {
+      "count": 471,
+      "actual_delay_rate": 1.0,
+      "accuracy": 1.0,
+      "roc_auc_note": "Single class (all 1s) in id <= 3135; ROC-AUC undefined."
+    },
+    "test_id_gt_3135": {
+      "count": 1179,
+      "actual_delay_rate": 0.4351,
+      "accuracy": 0.5301,
+      "roc_auc": 0.4951,
+      "f1": 0.1994
+    },
+    "test_discount_le_10": {
+      "count": 1255,
+      "actual_delay_rate": 0.4693,
+      "accuracy": 0.5586,
+      "roc_auc": 0.5592
+    },
+    "test_discount_gt_10": {
+      "count": 395,
+      "actual_delay_rate": 1.0,
+      "accuracy": 1.0
+    },
+    "temporal_shift_train_3136_to_9000": {
+      "train_count": 5865,
+      "tail_gt_9000_count": 1999,
+      "tail_gt_9000_roc_auc": 0.4931,
+      "tail_gt_9000_accuracy": 0.5768,
+      "early_le_3135_count": 3135,
+      "early_le_3135_accuracy": 0.0281
+    }
+  }
+}

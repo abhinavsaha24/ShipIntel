@@ -28,7 +28,7 @@ interface DatasetResponse {
 }
 
 export default function DatasetPage() {
-  const [stage, setStage] = useState<"cleaned" | "engineered">("cleaned");
+  const [stage, setStage] = useState<"raw" | "cleaned" | "engineered">("cleaned");
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [data, setData] = useState<DatasetResponse | null>(null);
@@ -80,7 +80,19 @@ export default function DatasetPage() {
 
       {/* Stage Tabs */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setStage("raw");
+              setPage(1);
+            }}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium ${
+              stage === "raw" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            Raw Schema (Train.csv)
+          </button>
           <button
             type="button"
             onClick={() => {

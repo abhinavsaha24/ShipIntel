@@ -29,7 +29,22 @@ export async function GET(req: NextRequest) {
   const slice = rows.slice(start, start + pageSize);
 
   const records =
-    stage === "engineered"
+    stage === "raw"
+      ? slice.map((r) => ({
+          ID: r.id,
+          Warehouse_block: r.warehouse_block,
+          Mode_of_Shipment: r.mode_of_shipment,
+          Customer_care_calls: r.customer_care_calls,
+          Customer_rating: r.customer_rating,
+          Cost_of_the_Product: r.cost_of_the_product,
+          Prior_purchases: r.prior_purchases,
+          Product_importance: r.product_importance,
+          Gender: r.gender,
+          Discount_offered: r.discount_offered,
+          Weight_in_gms: r.weight_in_gms,
+          "Reached.on.Time_Y.N": r.reached_on_time,
+        }))
+      : stage === "engineered"
       ? slice.map((r) => ({
           id: r.id,
           warehouse_block: r.warehouse_block,
