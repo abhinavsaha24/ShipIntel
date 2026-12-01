@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Download, Search, X } from "lucide-react";
+import { formatIndianNumber, formatModelCostAsINR, modelUnitsToInr } from "@/lib/currency";
 import type { PredictionResult, ShipmentRecord } from "@/types/shipintel";
 
 export default function ShipmentsPage() {
@@ -62,8 +63,28 @@ export default function ShipmentsPage() {
 
   function downloadFilteredCsv() {
     if (records.length === 0) return;
-    const headers = Object.keys(records[0]).join(",");
-    const lines = records.map((r) => Object.values(r).join(","));
+    const headers = [
+      "id",
+      "warehouse_block",
+      "mode_of_shipment",
+      "product_value_inr",
+      "weight_in_gms",
+      "discount_offered_pct",
+      "product_importance",
+      "historical_outcome",
+    ].join(",");
+    const lines = records.map((r) =>
+      [
+        r.id,
+        r.warehouse_block,
+        r.mode_of_shipment,
+        modelUnitsToInr(r.cost_of_the_product),
+        r.weight_in_gms,
+        r.discount_offered,
+        r.product_importance,
+        r.reached_on_time === 0 ? "On-Time Delivery" : "Delayed Delivery",
+      ].join(",")
+    );
     const blob = new Blob([[headers, ...lines].join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -75,15 +96,15 @@ export default function ShipmentsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col gap-3">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-col gap-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-semibold text-slate-900">
-              Historical Shipment Record Explorer
+              Historical Shipment Explorer
             </h2>
             <p className="text-xs text-slate-500">
-              Search, filter, and inspect historical records from <code>Train.csv</code>. Click any
-              row to compare actual outcome vs. trained model prediction.
+              Search and filter historical fulfillment records. Product values are shown in INR
+              using the reference conversion rate (1 unit = ₹84).
             </p>
           </div>
           <button
@@ -151,8 +172,8 @@ export default function ShipmentsPage() {
             className="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
           >
             <option value="ALL">All Outcomes</option>
-            <option value="0">On-Time (0)</option>
-            <option value="1">Delayed (1)</option>
+            <option value="0">On-Time</option>
+            <option value="1">Delayed</option>
           </select>
 
           <select
@@ -164,9 +185,9 @@ export default function ShipmentsPage() {
             }}
             className="rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white"
           >
-            <option value="id:asc">ID (Asc)</option>
-            <option value="id:desc">ID (Desc)</option>
-            <option value="cost_of_the_product:desc">Cost (High → Low)</option>
+            <option value="id:asc">Shipment ID (Asc)</option>
+            <option value="id:desc">Shipment ID (Desc)</option>
+            <option value="cost_of_the_product:desc">Product Value (High → Low)</option>
             <option value="weight_in_gms:desc">Weight (High → Low)</option>
             <option value="discount_offered:desc">Discount (High → Low)</option>
           </select>
@@ -179,39 +200,41 @@ export default function ShipmentsPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
               <tr>
-                <th className="py-3 px-4">ID</th>
+                <th className="py-3 px-4">Shipment ID</th>
                 <th className="py-3 px-3">Warehouse</th>
                 <th className="py-3 px-3">Mode</th>
-                <th className="py-3 px-3">Cost ($)</th>
-                <th className="py-3 px-3">Weight (g)</th>
+                <th className="py-3 px-3">Product Value</th>
+                <th className="py-3 px-3">Weight</th>
                 <th className="py-3 px-3">Discount</th>
-                <th className="py-3 px-3">Importance</th>
+                <th className="py-3 px-3">Priority</th>
                 <th className="py-3 px-3">Historical Outcome</th>
-                <th className="py-3 px-4 text-right">Inspect</th>
+                <th className="py-3 px-4 text-right">Assessment</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {loading ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-500">
-                    Loading shipments...
+                    Loading historical shipments...
                   </td>
                 </tr>
               ) : records.length === 0 ? (
                 <tr>
                   <td colSpan={9} className="py-8 text-center text-slate-500">
-                    No matching historical shipments found.
+                    No matching shipment records found.
                   </td>
                 </tr>
               ) : (
                 records.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50">
+                  <tr key={r.id} className="hover:bg-slate-50/80">
                     <td className="py-2.5 px-4 font-mono font-medium">#{r.id}</td>
                     <td className="py-2.5 px-3">Block {r.warehouse_block}</td>
                     <td className="py-2.5 px-3">{r.mode_of_shipment}</td>
-                    <td className="py-2.5 px-3">${r.cost_of_the_product}</td>
-                    <td className="py-2.5 px-3">{r.weight_in_gms.toLocaleString()}</td>
-                    <td className="py-2.5 px-3">{r.discount_offered}</td>
+                    <td className="py-2.5 px-3 font-medium text-slate-900">
+                      {formatModelCostAsINR(r.cost_of_the_product)}
+                    </td>
+                    <td className="py-2.5 px-3">{formatIndianNumber(r.weight_in_gms)} g</td>
+                    <td className="py-2.5 px-3">{r.discount_offered}%</td>
                     <td className="py-2.5 px-3 capitalize">{r.product_importance}</td>
                     <td className="py-2.5 px-3">
                       <span
@@ -242,7 +265,7 @@ export default function ShipmentsPage() {
 
         <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
           <span>
-            Showing page {page} of {totalPages} ({total.toLocaleString()} matching records)
+            Page {page} of {totalPages} ({formatIndianNumber(total)} matching records)
           </span>
           <div className="flex gap-2">
             <button
@@ -267,16 +290,17 @@ export default function ShipmentsPage() {
 
       {/* Detail Modal */}
       {(detail || detailLoading) && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl border border-slate-200 max-w-lg w-full p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-slate-200 max-w-lg w-full p-5 space-y-4 shadow-lg">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900">
                 {detail ? `Shipment #${detail.record.id} — Actual vs Model` : "Loading..."}
               </h3>
               <button
                 type="button"
                 onClick={() => setDetail(null)}
                 className="p-1 text-slate-400 hover:text-slate-700"
+                aria-label="Close detail modal"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -287,13 +311,15 @@ export default function ShipmentsPage() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                     <div className="text-slate-500">Historical Outcome</div>
-                    <div className="font-bold text-slate-900 mt-0.5">{detail.actual_label}</div>
+                    <div className="font-semibold text-slate-900 mt-0.5">
+                      {detail.actual_label}
+                    </div>
                   </div>
                   <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
-                    <div className="text-slate-500">Model Prediction</div>
-                    <div className="font-bold text-slate-900 mt-0.5">
+                    <div className="text-slate-500">Model Assessment</div>
+                    <div className="font-semibold text-slate-900 mt-0.5">
                       {detail.prediction.predicted_label} (
-                      {(detail.prediction.probability_delayed * 100).toFixed(1)}% delay)
+                      {(detail.prediction.probability_delayed * 100).toFixed(1)}% risk)
                     </div>
                   </div>
                 </div>
@@ -305,16 +331,16 @@ export default function ShipmentsPage() {
                   }`}
                 >
                   {detail.matches_actual
-                    ? "Model prediction matches the historical outcome."
-                    : "Model prediction differs from the historical outcome."}
+                    ? "Model assessment aligns with the historical outcome."
+                    : "Model assessment differs from the historical outcome."}
                 </div>
-                <div className="text-xs text-slate-600 grid grid-cols-2 gap-2">
+                <div className="text-xs text-slate-600 grid grid-cols-2 gap-2.5 pt-1">
                   <div>Warehouse: Block {detail.record.warehouse_block}</div>
                   <div>Mode: {detail.record.mode_of_shipment}</div>
-                  <div>Cost: ${detail.record.cost_of_the_product}</div>
-                  <div>Weight: {detail.record.weight_in_gms}g</div>
-                  <div>Discount: {detail.record.discount_offered}</div>
-                  <div>Prior Purchases: {detail.record.prior_purchases}</div>
+                  <div>Product Value: {formatModelCostAsINR(detail.record.cost_of_the_product)}</div>
+                  <div>Weight: {formatIndianNumber(detail.record.weight_in_gms)} g</div>
+                  <div>Discount: {detail.record.discount_offered}%</div>
+                  <div>Previous Purchases: {detail.record.prior_purchases}</div>
                 </div>
               </>
             )}

@@ -1,8 +1,16 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, Database, Layers, TrendingUp } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  IndianRupee,
+  Package,
+  ShieldAlert,
+} from "lucide-react";
 import { readPublicJson } from "@/lib/data-loader";
-import { HorizontalBarChart, SimpleBarChart } from "@/components/charts/SvgCharts";
+import { formatIndianNumber, formatModelCostAsINR } from "@/lib/currency";
+import { SimpleBarChart } from "@/components/charts/SvgCharts";
 
 export const dynamic = "force-static";
 
@@ -14,75 +22,60 @@ interface AnalyticsSummary {
   delayed_rate: number;
   warehouse_performance: Array<{ warehouse: string; total: number; delay_rate: number }>;
   mode_performance: Array<{ mode: string; total: number; delay_rate: number }>;
-}
-
-interface ModelMetadata {
-  model_name: string;
-  model_version: string;
-  test_metrics: { accuracy: number; f1: number; roc_auc: number };
-  split_sizes: { train: number; validation: number; test: number };
-}
-
-interface MetricsPayload {
-  candidates: Array<{ model_name: string }>;
-}
-
-interface FeatureImportancePayload {
-  grouped_raw_features: Array<{
-    raw_feature: string;
-    aggregated_permutation_importance: number;
-  }>;
+  numeric_summary: {
+    cost_of_the_product: { min: number; median: number; mean: number; max: number };
+    weight_in_gms: { min: number; median: number; mean: number; max: number };
+    discount_offered: { min: number; median: number; mean: number; max: number };
+  };
 }
 
 export default function OverviewPage() {
   const analytics = readPublicJson<AnalyticsSummary>("data/analytics_summary.json");
-  const metadata = readPublicJson<ModelMetadata>("models/model_metadata.json");
-  const metrics = readPublicJson<MetricsPayload>("data/metrics.json");
-  const featImp = readPublicJson<FeatureImportancePayload>("data/feature_importance.json");
+  const avgCostInr = formatModelCostAsINR(analytics.numeric_summary.cost_of_the_product.mean);
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
+      {/* Executive Summary Banner */}
+      <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="space-y-1 max-w-2xl">
           <div className="text-xs font-semibold uppercase tracking-wider text-blue-600">
-            Logistics Intelligence Overview
+            Logistics Operations Overview
           </div>
-          <h2 className="text-xl font-bold text-slate-900 mt-1">
-            ShipIntel — E-Commerce Delivery Prediction &amp; Analytics
+          <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
+            Delivery Risk &amp; Historical Fulfillment Intelligence
           </h2>
-          <p className="text-sm text-slate-600 mt-1">
-            Pre-dispatch delay risk prediction trained on {analytics.total_shipments.toLocaleString()}{" "}
-            historical e-commerce shipments.
+          <p className="text-sm text-slate-600">
+            Assess pre-dispatch delay risk for upcoming orders and analyze historical fulfillment
+            patterns across {formatIndianNumber(analytics.total_shipments)} recorded shipments.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 shrink-0">
           <Link
             href="/predict"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
           >
-            Run Prediction <ArrowRight className="h-4 w-4" />
+            Predict Delivery <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
             href="/analytics"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
           >
-            Explore Analytics
+            View Analytics
           </Link>
         </div>
       </div>
 
-      {/* KPI Grid (Clearly separating Historical Dataset vs Model Evaluation) */}
+      {/* Historical Dataset KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>HISTORICAL DATASET</span>
-            <Database className="h-4 w-4 text-blue-600" />
+            <span>HISTORICAL SHIPMENTS</span>
+            <Package className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2">
-            {analytics.total_shipments.toLocaleString()}
+          <div className="text-2xl font-semibold text-slate-900 mt-2">
+            {formatIndianNumber(analytics.total_shipments)}
           </div>
-          <div className="text-xs text-slate-600 mt-1">Total historical shipment records</div>
+          <div className="text-xs text-slate-500 mt-1">Recorded benchmark orders</div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
@@ -90,11 +83,11 @@ export default function OverviewPage() {
             <span>HISTORICAL ON-TIME RATE</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-bold text-emerald-700 mt-2">
+          <div className="text-2xl font-semibold text-emerald-700 mt-2">
             {(analytics.on_time_rate * 100).toFixed(2)}%
           </div>
-          <div className="text-xs text-slate-600 mt-1">
-            {analytics.on_time_count.toLocaleString()} on-time deliveries
+          <div className="text-xs text-slate-500 mt-1">
+            {formatIndianNumber(analytics.on_time_count)} on-time deliveries
           </div>
         </div>
 
@@ -103,24 +96,22 @@ export default function OverviewPage() {
             <span>HISTORICAL DELAY RATE</span>
             <Clock className="h-4 w-4 text-red-600" />
           </div>
-          <div className="text-2xl font-bold text-red-700 mt-2">
+          <div className="text-2xl font-semibold text-red-700 mt-2">
             {(analytics.delayed_rate * 100).toFixed(2)}%
           </div>
-          <div className="text-xs text-slate-600 mt-1">
-            {analytics.delayed_count.toLocaleString()} delayed deliveries
+          <div className="text-xs text-slate-500 mt-1">
+            {formatIndianNumber(analytics.delayed_count)} delayed deliveries
           </div>
         </div>
 
         <div className="bg-white border border-slate-200 rounded-xl p-4">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-            <span>MODEL TEST ROC-AUC</span>
-            <TrendingUp className="h-4 w-4 text-teal-600" />
+            <span>AVG. PRODUCT VALUE</span>
+            <IndianRupee className="h-4 w-4 text-teal-600" />
           </div>
-          <div className="text-2xl font-bold text-slate-900 mt-2">
-            {metadata.test_metrics.roc_auc.toFixed(4)}
-          </div>
-          <div className="text-xs text-slate-600 mt-1">
-            {metadata.model_name} ({metrics.candidates.length} models trained)
+          <div className="text-2xl font-semibold text-slate-900 mt-2">{avgCostInr}</div>
+          <div className="text-xs text-slate-500 mt-1">
+            Reference rate: 1 unit = ₹84 INR
           </div>
         </div>
       </div>
@@ -129,23 +120,23 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <h3 className="text-sm font-semibold text-slate-900">
-            Historical Delivery Outcome Distribution
+            Historical Delivery Outcome Breakdown
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Target distribution across all {analytics.total_shipments.toLocaleString()} records
+            Share of on-time vs. delayed deliveries across all historical records
           </p>
           <SimpleBarChart
             data={[
               {
-                label: "On-Time (0)",
+                label: "On-Time",
                 value: analytics.on_time_rate * 100,
-                sublabel: `n=${analytics.on_time_count.toLocaleString()}`,
+                sublabel: `${formatIndianNumber(analytics.on_time_count)} shipments`,
                 color: "#16A34A",
               },
               {
-                label: "Delayed (1)",
+                label: "Delayed",
                 value: analytics.delayed_rate * 100,
-                sublabel: `n=${analytics.delayed_count.toLocaleString()}`,
+                sublabel: `${formatIndianNumber(analytics.delayed_count)} shipments`,
                 color: "#DC2626",
               },
             ]}
@@ -154,110 +145,75 @@ export default function OverviewPage() {
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <h3 className="text-sm font-semibold text-slate-900">
-            Historical Delay Rate by Warehouse Block
+            Warehouse Block Delay Rates
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Percentage of delayed shipments per warehouse block
+            Historical delay percentage by fulfillment warehouse block (A–F)
           </p>
           <SimpleBarChart
             data={analytics.warehouse_performance.map((w) => ({
               label: `Block ${w.warehouse}`,
               value: w.delay_rate * 100,
-              sublabel: `n=${w.total.toLocaleString()}`,
+              sublabel: `${formatIndianNumber(w.total)} orders`,
               color: "#0F172A",
             }))}
           />
         </div>
       </div>
 
-      {/* Charts Row 2 */}
+      {/* Charts Row 2 & Risk Patterns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <h3 className="text-sm font-semibold text-slate-900">
-            Delay Rate by Shipment Mode
+            Shipment Mode Performance
           </h3>
           <p className="text-xs text-slate-500 mb-4">
-            Historical delay rate across Ship, Flight, and Road
+            Historical delay rate across Sea, Air, and Road transport modes
           </p>
           <SimpleBarChart
             data={analytics.mode_performance.map((m) => ({
               label: m.mode,
               value: m.delay_rate * 100,
-              sublabel: `n=${m.total.toLocaleString()}`,
+              sublabel: `${formatIndianNumber(m.total)} shipments`,
               color: "#0D9488",
             }))}
           />
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-slate-900">
-            Global Feature Importance (Permutation ROC-AUC Drop)
-          </h3>
-          <p className="text-xs text-slate-500 mb-4">
-            Aggregated validation-set permutation importance for pre-dispatch inputs
-          </p>
-          <HorizontalBarChart
-            data={featImp.grouped_raw_features.map((g) => ({
-              label: g.raw_feature.replace(/_/g, " "),
-              value: g.aggregated_permutation_importance,
-            }))}
-          />
-        </div>
-      </div>
-
-      {/* Pipeline & Insights Summary */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-blue-600" />
-            <h3 className="text-sm font-semibold text-slate-900">Key Dataset Insights</h3>
-          </div>
-          <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5">
-            <li>
-              <strong>Zero missing values or duplicates</strong> across all 10,999 historical
-              records.
-            </li>
-            <li>
-              <strong>Strict leakage prevention:</strong> Excluded{" "}
-              <code>ID</code>, <code>Customer_care_calls</code>, <code>Customer_rating</code>, and{" "}
-              <code>Gender</code> from the predictive model.
-            </li>
-            <li>
-              <strong>Structural discount pattern:</strong> Shipments with{" "}
-              <code>Discount_offered &gt; 10</code> (2,647 rows) are 100% delayed in this dataset.
-            </li>
-            <li>
-              <strong>Consistent across modes:</strong> Ship, Flight, and Road all exhibit ~59–60%
-              historical delay rates.
-            </li>
-          </ul>
-        </div>
-
-        <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">ML Pipeline Summary</h3>
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <div className="text-slate-500">Train / Val / Test</div>
-              <div className="font-semibold text-slate-900 mt-0.5">
-                {metadata.split_sizes.train.toLocaleString()} /{" "}
-                {metadata.split_sizes.validation.toLocaleString()} /{" "}
-                {metadata.split_sizes.test.toLocaleString()}
-              </div>
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 text-amber-600" />
+              <h3 className="text-sm font-semibold text-slate-900">
+                Key Historical Risk Patterns
+              </h3>
             </div>
-            <div className="p-3 bg-slate-50 rounded-lg border border-slate-200">
-              <div className="text-slate-500">Test Accuracy / F1</div>
-              <div className="font-semibold text-slate-900 mt-0.5">
-                {(metadata.test_metrics.accuracy * 100).toFixed(2)}% /{" "}
-                {metadata.test_metrics.f1.toFixed(4)}
-              </div>
-            </div>
+            <ul className="text-sm text-slate-600 space-y-2 list-disc pl-5">
+              <li>
+                <strong>High-discount sensitivity:</strong> Historical orders with discounts above
+                10% (2,647 records) experienced a 100% historical delay rate in this benchmark.
+              </li>
+              <li>
+                <strong>Consistent mode exposure:</strong> Ship, Flight, and Road modes show similar
+                historical delay rates (58.8%–60.2%), indicating carrier mode alone does not
+                eliminate delay risk.
+              </li>
+              <li>
+                <strong>Weight &amp; value regimes:</strong> Lighter-to-midweight parcels and
+                promotional orders show elevated historical delay concentration.
+              </li>
+            </ul>
           </div>
-          <div className="pt-1 flex flex-wrap gap-2">
-            <Link href="/pipeline" className="text-xs font-medium text-blue-600 hover:underline">
-              View Full 9-Stage Pipeline →
-            </Link>
-            <Link href="/models" className="text-xs font-medium text-blue-600 hover:underline">
-              Compare All 5 Models →
+
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-500">
+              Statistics above reflect historical records, not individual predictions.
+            </span>
+            <Link
+              href="/shipments"
+              className="font-medium text-blue-600 hover:underline whitespace-nowrap"
+            >
+              Explore Shipment Records →
             </Link>
           </div>
         </div>

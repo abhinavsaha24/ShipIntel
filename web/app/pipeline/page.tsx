@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle2 } from "lucide-react";
 import { readPublicJson } from "@/lib/data-loader";
+import { formatIndianNumber } from "@/lib/currency";
 
 export const dynamic = "force-static";
 
@@ -21,7 +22,6 @@ interface FeatureDoc {
 interface ModelMeta {
   model_name: string;
   test_metrics: { roc_auc: number; accuracy: number };
-  model_file_size_bytes: number;
 }
 
 export default function PipelinePage() {
@@ -31,85 +31,53 @@ export default function PipelinePage() {
 
   const stages = [
     {
-      stage: "1. Raw Dataset",
-      purpose: "Preserve original Train.csv and verify SHA-256 checksum.",
-      input: "Train.csv",
-      output: "data/raw/Train.csv",
-      stats: `${prep.original_row_count.toLocaleString()} rows × 12 columns`,
+      stage: "1. Data Ingestion",
+      purpose: "Ingest benchmark Train.csv and verify cryptographic SHA-256 provenance.",
+      artifact: "data/raw/Train.csv",
+      stats: `${formatIndianNumber(prep.original_row_count)} rows × 12 columns`,
       script: "src/data/validate_data.py",
-      completed: prep.original_row_count > 0,
     },
     {
-      stage: "2. Validation & Cleaning",
-      purpose: "Standardize names, validate types, ranges, categories, and audit IQR outliers.",
-      input: "data/raw/Train.csv",
-      output: "data/processed/cleaned_data.csv",
-      stats: `${prep.final_row_count.toLocaleString()} rows | ${prep.missing_values_total_after} missing | ${prep.duplicates_identified} duplicates`,
+      stage: "2. Validation & Preprocessing",
+      purpose: "Standardize schema, validate ranges/categories, and audit IQR outliers.",
+      artifact: "data/processed/cleaned_data.csv",
+      stats: `${formatIndianNumber(prep.final_row_count)} rows · ${prep.missing_values_total_after} missing · ${prep.duplicates_identified} duplicates`,
       script: "src/data/preprocess.py",
-      completed: prep.final_row_count > 0,
     },
     {
-      stage: "3. Exploratory Data Analysis",
-      purpose: "Compute summary distributions, correlations, and 12 publication-grade figures.",
-      input: "data/processed/cleaned_data.csv",
-      output: "reports/analytics_summary.json + 12 PNGs",
-      stats: "12 EDA charts + JSON summary generated",
-      script: "src/visualization/eda.py",
-      completed: true,
-    },
-    {
-      stage: "4. Feature Engineering & Leakage Audit",
-      purpose: "Construct pre-dispatch ratios/bins and block ID, rating, calls, and gender.",
-      input: "data/processed/cleaned_data.csv",
-      output: "data/processed/final_data.csv + preprocessor.pkl",
-      stats: `7 raw + 6 engineered → ${feat.encoded_feature_count} encoded features`,
+      stage: "3. Feature Engineering & Splitting",
+      purpose: "Build 6 pre-dispatch features, enforce leakage guards, and fit encoders on train only.",
+      artifact: "data/splits/{train,validation,test}.csv",
+      stats: `${formatIndianNumber(feat.train_rows)} / ${formatIndianNumber(feat.validation_rows)} / ${formatIndianNumber(feat.test_rows)} split · ${feat.encoded_feature_count} dims`,
       script: "src/features/build_features.py",
-      completed: feat.encoded_feature_count > 0,
     },
     {
-      stage: "5. Stratified Data Splitting",
-      purpose: "Create leak-free 70/15/15 stratified train/validation/test splits.",
-      input: "data/processed/final_data.csv",
-      output: "data/splits/{train,validation,test}.csv",
-      stats: `${feat.train_rows} / ${feat.validation_rows} / ${feat.test_rows} rows (0 ID overlap)`,
-      script: "src/features/build_features.py",
-      completed: feat.test_rows > 0,
-    },
-    {
-      stage: "6. Model Training & Selection",
-      purpose: "Train Dummy, Logistic Regression, RF, Gradient Boosting, and XGBoost with 5-fold CV.",
-      input: "data/splits/train.csv + validation.csv",
-      output: "models/best_model.pkl + training_results.json",
-      stats: `Selected: ${meta.model_name} via validation ROC-AUC`,
+      stage: "4. Model Training & Selection",
+      purpose: "Train 5 classifiers with 5-fold stratified CV and select on validation ROC-AUC.",
+      artifact: "models/best_model.pkl",
+      stats: `Selected: ${meta.model_name}`,
       script: "src/models/train_model.py",
-      completed: Boolean(meta.model_name),
     },
     {
-      stage: "7. Held-Out Test Evaluation",
-      purpose: "Evaluate selected model once on untouched test split + subgroup & error audit.",
-      input: "models/best_model.pkl + data/splits/test.csv",
-      output: "reports/metrics.json + model_metadata.json",
-      stats: `Test ROC-AUC: ${meta.test_metrics.roc_auc.toFixed(4)} | Acc: ${(meta.test_metrics.accuracy * 100).toFixed(2)}%`,
+      stage: "5. Held-Out Evaluation",
+      purpose: "Evaluate selected model once on untouched test split with subgroup & error analysis.",
+      artifact: "reports/metrics.json",
+      stats: `Test ROC-AUC ${meta.test_metrics.roc_auc.toFixed(4)} · Acc ${(meta.test_metrics.accuracy * 100).toFixed(2)}%`,
       script: "src/models/evaluate_model.py",
-      completed: meta.test_metrics.roc_auc > 0,
     },
     {
-      stage: "8. Model Explainability",
-      purpose: "Compute validation permutation importance and model-specific importances.",
-      input: "models/best_model.pkl + validation.csv",
-      output: "reports/feature_importance.csv + JSON + PNG",
-      stats: "Global permutation importance ranked across 41 encoded dims",
-      script: "src/models/explain_model.py",
-      completed: true,
-    },
-    {
-      stage: "9. Portable Export & Vercel Deployment",
-      purpose: "Export exact scaler, OHE, and trees to JSON and verify 100% test-set parity.",
-      input: "models/best_model.pkl + preprocessor.pkl",
-      output: "web/public/models/model_export.json (93 KB)",
-      stats: "1,650 / 1,650 test class match (max prob diff 7.54e-10)",
+      stage: "6. Portable Model Export",
+      purpose: "Serialize exact scaler, one-hot encoder, and trees to zero-dependency JSON.",
+      artifact: "web/public/models/model_export.json",
+      stats: "93.0 KB · 1,650 / 1,650 test parity",
       script: "src/models/export_model.py",
-      completed: true,
+    },
+    {
+      stage: "7. Serverless Inference",
+      purpose: "Execute real-time predictions in TypeScript inside Vercel Next.js Route Handlers.",
+      artifact: "web/lib/ml-inference.ts",
+      stats: "Stateless · Zod validated",
+      script: "web/app/api/predict/route.ts",
     },
   ];
 
@@ -117,11 +85,12 @@ export default function PipelinePage() {
     <div className="space-y-5">
       <div className="bg-white border border-slate-200 rounded-xl p-5">
         <h2 className="text-base font-semibold text-slate-900">
-          End-to-End Reproducible ML Pipeline
+          ML &amp; Inference Architecture Pipeline
         </h2>
         <p className="text-xs text-slate-500 mt-1">
-          Executed offline via <code>python run_pipeline.py</code>. All statistics below are read
-          from generated pipeline artifacts.
+          Offline training and artifact generation run deterministically via{" "}
+          <code>run_pipeline.py</code>; production inference executes offline-trained artifacts in
+          stateless serverless functions.
         </p>
       </div>
 
@@ -133,15 +102,12 @@ export default function PipelinePage() {
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <CheckCircle2
-                  className={`h-4 w-4 ${s.completed ? "text-emerald-600" : "text-slate-300"}`}
-                />
+                <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span className="text-sm font-semibold text-slate-900">{s.stage}</span>
               </div>
               <p className="text-xs text-slate-600">{s.purpose}</p>
               <div className="text-[11px] text-slate-500">
-                <span className="font-medium">Input:</span> <code>{s.input}</code> →{" "}
-                <span className="font-medium">Output:</span> <code>{s.output}</code>
+                Artifact: <code>{s.artifact}</code>
               </div>
             </div>
 

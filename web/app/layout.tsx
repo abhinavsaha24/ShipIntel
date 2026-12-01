@@ -6,12 +6,26 @@ import { AppShell } from "@/components/AppShell";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ShipIntel — E-Commerce Delivery Prediction & Analytics",
+  title: {
+    default: "ShipIntel — Delivery Risk & Logistics Intelligence",
+    template: "%s | ShipIntel",
+  },
   description:
-    "Predict. Analyze. Deliver. Machine learning based e-commerce shipment delivery prediction and historical logistics analytics.",
+    "Assess shipment delivery risks, explore historical logistics performance, and compare shipment scenarios with machine learning-powered insights.",
+  openGraph: {
+    title: "ShipIntel — Delivery Risk & Logistics Intelligence",
+    description:
+      "Assess shipment delivery risks, explore historical logistics performance, and compare shipment scenarios with machine learning-powered insights.",
+    type: "website",
+    siteName: "ShipIntel",
+  },
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -21,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body>
+      <body className="bg-slate-50 text-slate-900 antialiased">
         <AppShell>{children}</AppShell>
       </body>
     </html>

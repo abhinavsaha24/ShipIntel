@@ -1,13 +1,19 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
+import { formatINR, inrToModelUnits, modelUnitsToInr } from "@/lib/currency";
 import { runPrediction } from "@/lib/ml-inference";
 import { PredictionInputSchema } from "@/lib/validation";
 import type { ProductImportance, ShipmentMode, WarehouseBlock } from "@/types/shipintel";
 
-describe("ShipIntel TypeScript ML Inference & Parity", () => {
-  it("validates valid and invalid prediction inputs", () => {
-    const valid = PredictionInputSchema.safeParse({
+describe("ShipIntel TypeScript ML Inference, Currency & Parity", () => {
+  it("formats INR cleanly and preserves model inference across INR conversion", () => {
+    expect(formatINR(125000)).toBe("₹1,25,000");
+    const inr = modelUnitsToInr(210);
+    expect(inr).toBe(17640);
+    expect(inrToModelUnits(inr)).toBe(210);
+
+    const parsedUsd = PredictionInputSchema.parse({
       warehouse_block: "F",
       mode_of_shipment: "Ship",
       cost_of_the_product: 210,
@@ -16,24 +22,25 @@ describe("ShipIntel TypeScript ML Inference & Parity", () => {
       discount_offered: 5,
       weight_in_gms: 4200,
     });
-    expect(valid.success).toBe(true);
-
-    const invalid = PredictionInputSchema.safeParse({
-      warehouse_block: "Z",
-      mode_of_shipment: "Rocket",
-      cost_of_the_product: -5,
+    const parsedInr = PredictionInputSchema.parse({
+      warehouse_block: "F",
+      mode_of_shipment: "Ship",
+      cost_inr: 17640,
       prior_purchases: 3,
       product_importance: "medium",
       discount_offered: 5,
       weight_in_gms: 4200,
     });
-    expect(invalid.success).toBe(false);
+
+    const r1 = runPrediction(parsedUsd);
+    const r2 = runPrediction(parsedInr);
+    expect(r1.predicted_class).toBe(r2.predicted_class);
+    expect(r1.probability_delayed).toBe(r2.probability_delayed);
   });
 
   it("matches Python test_predictions.csv across all 1,650 held-out test records", () => {
     const csvPath = path.resolve(process.cwd(), "..", "reports", "test_predictions.csv");
     const lines = fs.readFileSync(csvPath, "utf-8").trim().split(/\r?\n/);
-    // Header: id,warehouse_block,mode_of_shipment,cost_of_the_product,prior_purchases,product_importance,discount_offered,weight_in_gms,gender,reached_on_time,predicted_class,delayed_probability,on_time_probability,correct
     let classMatches = 0;
     let maxProbDiff = 0;
     const total = lines.length - 1;

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { Download, ExternalLink } from "lucide-react";
+import { formatIndianNumber } from "@/lib/currency";
 
 interface DatasetResponse {
   stage: string;
@@ -14,10 +16,8 @@ interface DatasetResponse {
     final_row_count: number;
     original_column_count: number;
     final_column_count: number;
-    missing_values_total_before: number;
     missing_values_total_after: number;
     duplicates_identified: number;
-    cleaning_decisions: string[];
   };
   featureDocumentation: {
     raw_approved_features: string[];
@@ -41,7 +41,7 @@ export default function DatasetPage() {
   }, [stage, page, search]);
 
   if (!data) {
-    return <div className="p-8 text-sm text-slate-500">Loading dataset lifecycle...</div>;
+    return <div className="p-8 text-sm text-slate-500">Loading dataset explorer...</div>;
   }
 
   const cols = data.records.length > 0 ? Object.keys(data.records[0]) : [];
@@ -50,9 +50,9 @@ export default function DatasetPage() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Rows / Columns (Cleaned)</div>
-          <div className="text-xl font-bold text-slate-900 mt-1">
-            {data.preprocessing.final_row_count.toLocaleString()} ×{" "}
+          <div className="text-xs text-slate-500">Records &amp; Columns</div>
+          <div className="text-xl font-semibold text-slate-900 mt-1">
+            {formatIndianNumber(data.preprocessing.final_row_count)} ×{" "}
             {data.preprocessing.final_column_count}
           </div>
           <div className="text-xs text-slate-500 mt-1">
@@ -61,24 +61,34 @@ export default function DatasetPage() {
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Approved Pre-Dispatch Features</div>
-          <div className="text-xl font-bold text-slate-900 mt-1">
+          <div className="text-xs text-slate-500">Model Feature Matrix</div>
+          <div className="text-xl font-semibold text-slate-900 mt-1">
             {data.featureDocumentation.raw_approved_features.length} raw +{" "}
             {data.featureDocumentation.engineered_features.length} engineered
           </div>
           <div className="text-xs text-slate-500 mt-1">
-            Encoded matrix dimensions: {data.featureDocumentation.encoded_feature_count}
+            {data.featureDocumentation.encoded_feature_count} encoded dimensions
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">Raw Dataset SHA-256</div>
-          <div className="text-xs font-mono text-slate-700 mt-1 break-all">
-            {data.preprocessing.dataset_sha256}
+          <div className="flex items-center justify-between text-xs text-slate-500">
+            <span>Dataset Source &amp; Integrity</span>
+            <a
+              href="https://www.kaggle.com/datasets/prachi13/customer-analytics"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-blue-600 hover:underline"
+            >
+              Kaggle <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+          <div className="text-[11px] font-mono text-slate-700 mt-1.5 break-all">
+            SHA-256: {data.preprocessing.dataset_sha256}
           </div>
         </div>
       </div>
 
-      {/* Stage Tabs */}
+      {/* Stage Tabs & Download */}
       <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           <button
@@ -119,16 +129,25 @@ export default function DatasetPage() {
           </button>
         </div>
 
-        <input
-          type="text"
-          placeholder="Filter by ID, block, or mode..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-56"
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            placeholder="Filter by ID, block, or mode..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-52"
+          />
+          <a
+            href="/data/cleaned_data.csv"
+            download="shipintel_cleaned_data.csv"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Download className="h-3.5 w-3.5" /> CSV
+          </a>
+        </div>
       </div>
 
       {/* Preview Table */}
@@ -159,7 +178,7 @@ export default function DatasetPage() {
         </div>
         <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
           <span>
-            Page {data.page} of {data.totalPages} ({data.total.toLocaleString()} rows)
+            Page {data.page} of {data.totalPages} ({formatIndianNumber(data.total)} rows)
           </span>
           <div className="flex gap-2">
             <button
@@ -182,10 +201,10 @@ export default function DatasetPage() {
         </div>
       </div>
 
-      {/* Excluded Features Audit */}
+      {/* Leakage Prevention Audit */}
       <div className="bg-white border border-slate-200 rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-slate-900 mb-2">
-          Excluded Features &amp; Leakage Prevention Audit
+        <h3 className="text-sm font-semibold text-slate-900 mb-2.5">
+          Excluded Columns &amp; Leakage Prevention
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           {Object.entries(data.featureDocumentation.excluded_features).map(([feat, reason]) => (

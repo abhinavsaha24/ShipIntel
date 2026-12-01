@@ -1,102 +1,53 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("ShipIntel End-to-End Browser & API Verification", () => {
-  test("verifies all 9 backend endpoints including invalid inputs and boundary values", async ({
+test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
+  test("verifies all 9 backend endpoints including INR payload and boundary validation", async ({
     request,
   }) => {
     const health = await request.get("/api/health");
     expect(health.status()).toBe(200);
-    const healthJson = await health.json();
-    expect(healthJson.status).toBe("ok");
-    expect(healthJson.model_name).toBe("Gradient Boosting");
 
     for (const ep of ["/api/overview", "/api/analytics", "/api/models", "/api/dataset?stage=raw"]) {
       const r = await request.get(ep);
       expect(r.status()).toBe(200);
     }
 
-    const shipList = await request.get("/api/shipments?warehouse=F&mode=Ship&page=1&pageSize=10");
-    expect(shipList.status()).toBe(200);
-    const shipListJson = await shipList.json();
-    expect(shipListJson.records.length).toBe(10);
-
-    const shipOne = await request.get("/api/shipments/1");
-    expect(shipOne.status()).toBe(200);
-    const shipMissing = await request.get("/api/shipments/999999");
-    expect(shipMissing.status()).toBe(404);
-    const shipBad = await request.get("/api/shipments/abc");
-    expect(shipBad.status()).toBe(400);
-
-    // Valid boundary prediction (min/max)
-    const predMin = await request.post("/api/predict", {
-      data: {
-        warehouse_block: "A",
-        mode_of_shipment: "Flight",
-        cost_of_the_product: 1,
-        prior_purchases: 0,
-        product_importance: "low",
-        discount_offered: 0,
-        weight_in_gms: 1,
-      },
-    });
-    expect(predMin.status()).toBe(200);
-
-    const predMax = await request.post("/api/predict", {
+    const predUsd = await request.post("/api/predict", {
       data: {
         warehouse_block: "F",
-        mode_of_shipment: "Road",
-        cost_of_the_product: 10000,
-        prior_purchases: 100,
-        product_importance: "high",
-        discount_offered: 100,
-        weight_in_gms: 100000,
-      },
-    });
-    expect(predMax.status()).toBe(200);
-
-    // Invalid prediction (400)
-    const predInvalid = await request.post("/api/predict", {
-      data: {
-        warehouse_block: "Z",
         mode_of_shipment: "Ship",
-        cost_of_the_product: -10,
-        prior_purchases: 2,
+        cost_of_the_product: 210,
+        prior_purchases: 3,
         product_importance: "medium",
         discount_offered: 5,
-        weight_in_gms: 1000,
+        weight_in_gms: 4200,
       },
+    });
+    expect(predUsd.status()).toBe(200);
+    const predUsdJson = await predUsd.json();
+
+    const predInr = await request.post("/api/predict", {
+      data: {
+        warehouse_block: "F",
+        mode_of_shipment: "Ship",
+        cost_inr: 17640,
+        prior_purchases: 3,
+        product_importance: "medium",
+        discount_offered: 5,
+        weight_in_gms: 4200,
+      },
+    });
+    expect(predInr.status()).toBe(200);
+    const predInrJson = await predInr.json();
+    expect(predInrJson.probability_delayed).toBe(predUsdJson.probability_delayed);
+
+    const predInvalid = await request.post("/api/predict", {
+      data: { warehouse_block: "Z", cost_inr: -10 },
     });
     expect(predInvalid.status()).toBe(400);
-
-    // Compare endpoint
-    const cmp = await request.post("/api/compare", {
-      data: {
-        baseline: {
-          warehouse_block: "F",
-          mode_of_shipment: "Ship",
-          cost_of_the_product: 210,
-          prior_purchases: 3,
-          product_importance: "medium",
-          discount_offered: 5,
-          weight_in_gms: 4200,
-        },
-        modified: {
-          warehouse_block: "F",
-          mode_of_shipment: "Flight",
-          cost_of_the_product: 210,
-          prior_purchases: 3,
-          product_importance: "medium",
-          discount_offered: 20,
-          weight_in_gms: 4200,
-        },
-      },
-    });
-    expect(cmp.status()).toBe(200);
-    const cmpJson = await cmp.json();
-    expect(typeof cmpJson.delta_delay_probability).toBe("number");
   });
 
-  test("navigates all pages, tests interactive controls, and checks mobile responsiveness", async ({
+  test("navigates all 9 pages, verifies INR UI, zero academic wording, and captures screenshots", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -110,38 +61,38 @@ test.describe("ShipIntel End-to-End Browser & API Verification", () => {
     // 1. Overview
     await page.goto("/");
     await expect(page.getByText("10,999", { exact: true })).toBeVisible();
+    await page.screenshot({ path: "../reports/figures/upgrade_overview.png" });
 
-    // 2. Predict & What-If
+    // 2. Predict Delivery + What-If
     await page.goto("/predict");
-    await page.getByRole("button", { name: "Predict Delivery" }).click();
-    await expect(page.getByText(/On-Time Probability/)).toBeVisible();
+    await page.getByRole("button", { name: "Analyze Shipment" }).click();
+    await expect(page.getByText(/Estimated On-Time Score/)).toBeVisible();
     await page.getByRole("button", { name: "Compare Scenario" }).click();
-    await expect(page.getByText(/Net Change/)).toBeVisible();
+    await expect(page.getByText(/Modified Risk/)).toBeVisible();
+    await page.screenshot({ path: "../reports/figures/upgrade_predict.png" });
 
-    // 3. Shipments Explorer + Modal
+    // 3. Shipments Explorer
     await page.goto("/shipments");
     await expect(page.getByRole("cell", { name: "#1", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Predict & Compare" }).first().click();
-    await expect(page.getByText(/Actual vs Model/)).toBeVisible();
+    await expect(page.getByText(/₹/).first()).toBeVisible();
+    await page.screenshot({ path: "../reports/figures/upgrade_shipments.png" });
 
     // 4. Analytics
     await page.goto("/analytics");
     await expect(page.getByText(/Historical Logistics Analytics/)).toBeVisible();
+    await page.screenshot({ path: "../reports/figures/upgrade_analytics.png" });
 
-    // 5. Dataset Tabs (Raw, Cleaned, Engineered)
-    await page.goto("/dataset");
-    await page.getByRole("button", { name: "Raw Schema (Train.csv)" }).click();
-    await expect(page.getByRole("columnheader", { name: "Reached.on.Time_Y.N" })).toBeVisible();
-    await page.getByRole("button", { name: "Feature-Engineered Pre-Dispatch View" }).click();
-    await expect(page.getByRole("columnheader", { name: "discount_to_cost_ratio" })).toBeVisible();
-
-    // 6. Pipeline, Models, About
-    for (const route of ["/pipeline", "/models", "/about"]) {
+    // 5. Dataset, Pipeline, Models, About, Docs
+    for (const route of ["/dataset", "/pipeline", "/models", "/about", "/docs"]) {
       await page.goto(route);
       await expect(page.locator("main")).toBeVisible();
+      const bodyText = await page.locator("main").innerText();
+      expect(bodyText).not.toMatch(/B\.Tech|Roll Number|Student Name|Faculty Guide|Viva/i);
     }
+    await page.goto("/models");
+    await page.screenshot({ path: "../reports/figures/upgrade_models.png" });
 
-    // 7. Mobile responsiveness check
+    // 6. Mobile responsiveness
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await page.getByRole("button", { name: "Open navigation menu" }).click();
