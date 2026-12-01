@@ -22,7 +22,7 @@
 | 11. Report, Presentation & Notebooks | `PROJECT_REPORT.md`, `Final_Project_Report.pdf`, `ShipIntel_Presentation.pptx`, and 4 notebooks consistent with `metrics.json` | **PASS** |
 | 12. Dependency & Vercel Audit | `npm audit --omit=dev` flagged 3 advisories in `next`/`zod` (major-version upgrades); single `web/` root compatible with Vercel | **PASS** (with advisory note) |
 | 13. Full Test Suite & Build | `pytest` (5/5), `vitest` (2/2, 1,650 parity), `playwright` (2/2), `tsc --noEmit`, `next lint`, `next build` all passed | **PASS** |
-| 14. Public Vercel Deployment URL | Not yet imported/deployed on user's Vercel account | **NOT VERIFIED** |
+| 14. Public Vercel Deployment URL | Verified `https://ship-intel-sable.vercel.app`: all 8 pages HTTP 200; all 9 APIs + 400 validation PASS | **PASS** |
 
 ---
 
@@ -41,6 +41,6 @@
 ---
 
 ## 3. Remaining Issues & Limitations
-- **Live Vercel URL:** Pending user import of `abhinavsaha24/ShipIntel` (Root Directory: `web`) into Vercel.
+- **Live Vercel URL:** Verified live at `https://ship-intel-sable.vercel.app` (all 8 routes and 9 API endpoints operational).
 - **Production `npm audit` Advisories:** `next@15.5.29` (`postcss`) and `zod@3.24.2` have upstream advisories whose fixes require major-version upgrades (`next@16`, `zod@4`).
 - **Dataset Redistribution:** Before making the GitHub repo public or redistributing `Train.csv` / `cleaned_data.csv`, confirm Kaggle dataset license terms.
