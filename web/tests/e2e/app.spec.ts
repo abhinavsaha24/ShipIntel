@@ -49,7 +49,7 @@ test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
 
     const malformed = await request.post("/api/predict", {
       headers: { "Content-Type": "application/json" },
-      data: "{",
+      data: Buffer.from("{"),
     });
     expect(malformed.status()).toBe(400);
     expect(await malformed.json()).toEqual({ error: "Invalid JSON request body" });
