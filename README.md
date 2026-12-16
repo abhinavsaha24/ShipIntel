@@ -1,10 +1,16 @@
-# ShipIntel — Machine Learning Based E-Commerce Delivery Prediction and Analytics
+# ShipIntel
 
-**Tagline:** Predict. Analyze. Deliver.
+ShipIntel is a team project that estimates shipment-delay risk before dispatch. A Python training pipeline exports a model that runs directly in the Next.js API in TypeScript.
 
-ShipIntel is an end-to-end machine learning and logistics intelligence platform that predicts whether an e-commerce shipment will arrive **On-Time** or be **Delayed** strictly at pre-dispatch time, paired with a Next.js App Router analytics dashboard and serverless TypeScript inference engine deployable on Vercel.
+## Start here
 
----
+- **Contribution:** Abhinav's [INR localization change](https://github.com/abhinavsaha24/ShipIntel/commit/1171b629ee6a6b778333cc09184bcdd889c0ee8c) updates the prediction form and currency formatting.
+- **One check to read:** The [Playwright regression test](web/tests/e2e/app.spec.ts) checks that ₹17,640 and 210 internal demo units produce the same probability through the prediction endpoint. The conversion is a fixed convention for the demo, not a live exchange rate or a claim about the dataset's original currency.
+- **Try the UI:** In `web/`, run `npm ci` and `npm run dev`, then open `http://localhost:3000/predict`. The browser setup and Python retraining steps are below.
+
+## What the evaluation shows
+
+The [model card](reports/model_card.md) reports **0.7361 ROC-AUC** on a stratified holdout (1,650 examples). An [ID-ordered stress test](reports/ablation_and_robustness.json) reports **0.4931 ROC-AUC** on the held-out tail (1,999 examples). The first 3,135 IDs are all labeled delayed; ID order is not a verified time axis. The results show that performance is sensitive to the evaluation split. This is an academic demo, not evidence of production performance or calibrated risk.
 
 ## System Architecture
 
@@ -45,7 +51,7 @@ flowchart LR
 ### 1. Python ML Pipeline
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate  # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python run_pipeline.py
 pytest -v
@@ -64,6 +70,7 @@ cd web
 npm run lint
 npm run typecheck
 npm run test
+npx playwright install chromium
 npm run test:e2e
 npm run build
 ```
