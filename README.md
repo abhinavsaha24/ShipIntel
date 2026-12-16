@@ -64,16 +64,24 @@ npm ci
 npm run dev
 ```
 
-### 3. Production Verification
+### 3. Verify from a clean checkout
+
+Use Node.js 22 and run these commands from the repository root. The web checks use checked-in model artifacts; retraining is not required.
+
 ```bash
 cd web
+npm ci
 npm run lint
 npm run typecheck
-npm run test
+npm test
+npm run build
 npx playwright install chromium
 npm run test:e2e
-npm run build
 ```
+
+Playwright starts the production server, so the build must run before browser tests. On a fresh Ubuntu runner, install Chromium system dependencies with `npx playwright install --with-deps chromium`. If you have a dev server on port 3000, stop it first. Test screenshots and any failure traces go to `web/test-results/` instead of overwriting checked-in report images.
+
+`POST /api/predict` returns HTTP 400 for malformed JSON or inputs that fail validation, and HTTP 500 if a valid request cannot be evaluated. The API does not expose internal exception details.
 
 ## Deployment
 See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for Vercel deployment (Root Directory: `web`).

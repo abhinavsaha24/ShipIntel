@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
-  test("verifies all 9 backend endpoints including INR payload and boundary validation", async ({
+  test("verifies core API routes, INR parity, and bad-request handling", async ({
     request,
   }) => {
     const health = await request.get("/api/health");
@@ -45,11 +45,19 @@ test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
       data: { warehouse_block: "Z", cost_inr: -10 },
     });
     expect(predInvalid.status()).toBe(400);
+    expect((await predInvalid.json()).error).toBe("Validation failed");
+
+    const malformed = await request.post("/api/predict", {
+      headers: { "Content-Type": "application/json" },
+      data: "{",
+    });
+    expect(malformed.status()).toBe(400);
+    expect(await malformed.json()).toEqual({ error: "Invalid JSON request body" });
   });
 
   test("navigates all 9 pages, verifies INR UI, zero academic wording, and captures screenshots", async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
     page.on("console", (msg) => {
@@ -61,7 +69,7 @@ test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
     // 1. Overview
     await page.goto("/");
     await expect(page.getByText("10,999", { exact: true })).toBeVisible();
-    await page.screenshot({ path: "../reports/figures/upgrade_overview.png" });
+    await page.screenshot({ path: testInfo.outputPath("overview.png") });
 
     // 2. Predict Delivery + What-If
     await page.goto("/predict");
@@ -69,18 +77,18 @@ test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
     await expect(page.getByText(/Estimated On-Time Score/)).toBeVisible();
     await page.getByRole("button", { name: "Compare Scenario" }).click();
     await expect(page.getByText(/Modified Risk/)).toBeVisible();
-    await page.screenshot({ path: "../reports/figures/upgrade_predict.png" });
+    await page.screenshot({ path: testInfo.outputPath("predict.png") });
 
     // 3. Shipments Explorer
     await page.goto("/shipments");
     await expect(page.getByRole("cell", { name: "#1", exact: true })).toBeVisible();
     await expect(page.getByText(/₹/).first()).toBeVisible();
-    await page.screenshot({ path: "../reports/figures/upgrade_shipments.png" });
+    await page.screenshot({ path: testInfo.outputPath("shipments.png") });
 
     // 4. Analytics
     await page.goto("/analytics");
     await expect(page.getByText(/Historical Logistics Analytics/)).toBeVisible();
-    await page.screenshot({ path: "../reports/figures/upgrade_analytics.png" });
+    await page.screenshot({ path: testInfo.outputPath("analytics.png") });
 
     // 5. Dataset, Pipeline, Models, About, Docs
     for (const route of ["/dataset", "/pipeline", "/models", "/about", "/docs"]) {
@@ -90,7 +98,7 @@ test.describe("ShipIntel Product Upgrade E2E & API Verification", () => {
       expect(bodyText).not.toMatch(/B\.Tech|Roll Number|Student Name|Faculty Guide|Viva/i);
     }
     await page.goto("/models");
-    await page.screenshot({ path: "../reports/figures/upgrade_models.png" });
+    await page.screenshot({ path: testInfo.outputPath("models.png") });
 
     // 6. Mobile responsiveness
     await page.setViewportSize({ width: 390, height: 844 });
